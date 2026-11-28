@@ -10,5 +10,5 @@ async function connectToDB() {
    }
     
 }
-connectToDB()
+// connectToDB()
 export default connectToDB;
