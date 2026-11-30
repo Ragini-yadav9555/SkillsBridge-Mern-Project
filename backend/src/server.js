@@ -4,11 +4,13 @@ import express from "express";
 import connectToDB from "./config/db/connectToDB.js";
 import errorMiddleWare from "./middlewares/errorMiddleware.js";
 import authRoutes from "./routes/authRoutes.js"
+import cookieParser from "cookie-parser"
 const app = express();
 
 connectToDB();
 app.use(express.json());
 app.use(errorMiddleWare);
+app.use(cookieParser())
 
 
 app.get("/health", (req, res) => {
