@@ -1,10 +1,12 @@
 import dotenv from "dotenv";
 dotenv.config();
 import express from "express";
+import cookieParser from "cookie-parser"
 import connectToDB from "./config/db/connectToDB.js";
 import errorMiddleWare from "./middlewares/errorMiddleware.js";
 import authRoutes from "./routes/authRoutes.js"
-import cookieParser from "cookie-parser"
+import freelancerRoutes from "./routes/freelancerRoutes.js"
+
 const app = express();
 
 connectToDB();
@@ -18,6 +20,7 @@ app.get("/health", (req, res) => {
 })
 
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/freelancer", freelancerRoutes);
 
 const PORT = process.env.PORT || 4400;
 
