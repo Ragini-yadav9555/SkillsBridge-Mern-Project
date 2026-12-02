@@ -20,7 +20,6 @@ async function activeFreelancer(req, res) {
         message: "Freelancer Account Created Successfully",
         data: newFreelancerData
     })
-
 }
 async function getFreelancerProfile(req, res) {
     const freelancerId = req.params.id;
@@ -30,7 +29,6 @@ async function getFreelancerProfile(req, res) {
         message: "Success",
         data: freelancerData
     })
-
 }
     
 export { activeFreelancer, getFreelancerProfile }

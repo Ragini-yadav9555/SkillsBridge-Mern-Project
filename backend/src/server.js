@@ -1,30 +1,31 @@
 import dotenv from "dotenv";
 dotenv.config();
 import express from "express";
-import cookieParser from "cookie-parser"
+import cookieParser from "cookie-parser";
 import connectToDB from "./config/db/connectToDB.js";
 import errorMiddleWare from "./middlewares/errorMiddleware.js";
-import authRoutes from "./routes/authRoutes.js"
-import freelancerRoutes from "./routes/freelancerRoutes.js"
+import authRoutes from "./routes/authRoutes.js";
+import freelancerRoutes from "./routes/freelancerRoutes.js";
+import projectRoutes from "./routes/projectRoutes.js";
 
 const app = express();
 
 connectToDB();
 app.use(express.json());
 app.use(errorMiddleWare);
-app.use(cookieParser())
-
+app.use(cookieParser());
 
 app.get("/health", (req, res) => {
-    res.send({ success: true, message: "Server is Running Perfectly..." });
-})
+  res.send({ success: true, message: "Server is Running Perfectly..." });
+});
 
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/freelancer", freelancerRoutes);
+app.use("/api/v1/projects", projectRoutes);
 
 const PORT = process.env.PORT || 4400;
 
 app.listen(PORT, () => {
-    console.log(`Server Started
-Access at: http://localhost:${PORT}/health`);   
-})
+  console.log(`Server Started
+Access at: http://localhost:${PORT}/health`);
+});
