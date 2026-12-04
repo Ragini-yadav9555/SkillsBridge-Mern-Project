@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import styles from "./FindWork.module.css";
 
 import { Search, Bookmark, ArrowUpRight, Clock3, Wallet } from "lucide-react";
+import api from "../api/Api";
 
 const projects = [
   {
@@ -83,6 +84,24 @@ const categories = [
 ];
 
 const FindWork = () => {
+  const [projectData, setProjectData] = useState([]);
+  const [loading, setLoading] = useState(false);
+  async function getProjects() {
+    setLoading(true);
+    const response = await api.get("/projects");
+    const data = response.data.data;
+    console.log(data);
+    setProjectData(data);
+    setLoading(false);
+  }
+
+  useEffect(() => {
+    getProjects();
+  }, []);
+
+  function formatPostedDate(createdDate) {
+    return createdDate;
+  }
   return (
     <div className={styles.page}>
       <main className={styles.container}>
@@ -137,8 +156,8 @@ const FindWork = () => {
 
         {/* Project List */}
         <section className={styles.projectList}>
-          {projects.map((project) => (
-            <article className={styles.projectCard} key={project.id}>
+          {projectData.map((project) => (
+            <article className={styles.projectCard} key={project._id}>
               <div className={styles.cardMain}>
                 <div className={styles.cardTop}>
                   <span className={styles.category}>{project.category}</span>
@@ -153,7 +172,7 @@ const FindWork = () => {
                 <p className={styles.description}>{project.description}</p>
 
                 <div className={styles.skills}>
-                  {project.skills.map((skill) => (
+                  {project.requiredSkills.map((skill) => (
                     <span key={skill}>{skill}</span>
                   ))}
                 </div>
@@ -161,7 +180,7 @@ const FindWork = () => {
                 <div className={styles.projectMeta}>
                   <span>
                     <Clock3 size={14} />
-                    {project.posted}
+                    {formatPostedDate(project.createdAt)}
                   </span>
 
                   <span>{project.proposals}</span>

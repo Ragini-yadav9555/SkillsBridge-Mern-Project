@@ -54,10 +54,15 @@ async function login(req, res) {
     });
   }
 
-  const jwtPayload = { userId: userData._id, role: userData.role};
+  const jwtPayload = {
+    name: userData.name,
+    email: userData.email,
+    userId: userData._id,
+    role: userData.role,
+  };
   const token = jwt.sign(jwtPayload, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRY
-  })
+    expiresIn: process.env.JWT_EXPIRY,
+  });
 
   const isProduction = process.env.MODE == "production";
 
@@ -66,20 +71,21 @@ async function login(req, res) {
     maxAge: 7 * 24 * 60 * 60 * 1000,
     secure: isProduction,
     sameSite: isProduction ? "none" : "lax",
-  })
+  });
 
   return res.send({
     success: true,
-    message: "Login Successfully..."
-  })
+    message: "Login Successfully...",
+    data: jwtPayload,
+  });
 }
 
 async function logout(req, res) {
-    res.clearCookie("token");
-    return res.send({ success: true, message: "Logout Successfully..."})
+  res.clearCookie("token");
+  return res.send({ success: true, message: "Logout Successfully..." });
 }
 async function getMe(req, res) {
-  return res.send({success: true, message: "Success", data: req.user});
+  return res.send({ success: true, message: "Success", data: req.user });
 }
 
 export { register, login, logout, getMe };
