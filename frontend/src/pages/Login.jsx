@@ -1,12 +1,15 @@
 import React, { useState } from "react";
 import styles from "./Login.module.css";
 import { useUser } from "../context/UserContext";
+import { useNavigate } from "react-router-dom";
 const Login = () => {
   const { login } = useUser();
   const [data, setData] = useState({
     email: "",
     password: "",
   });
+
+  const navigate = useNavigate();
 
   const [isShowPassword, setIsShowPassword] = useState(false);
 
@@ -23,6 +26,7 @@ const Login = () => {
     const response = await login(data);
     if (response.success) {
       alert("Login Successfully...");
+      navigate("/find-work");
     } else {
       alert(response.message);
     }
