@@ -1,6 +1,7 @@
 import styles from "./MyProjects.module.css";
 import AddProjectModel from "../components/AddProjectModel.jsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import api from "../api/Api.jsx";
 const projects = [
   {
     _id: "1",
@@ -119,6 +120,23 @@ const stats = [
 
 function MyProjects() {
   const [isModelOpen, setIsModelOpen] = useState(false);
+  const [projects, setProjects] = useState([]);
+
+  async function getProjectsData() {
+    try {
+      const response = await api.get("/projects/my-projects");
+      console.log(response);
+      if (response.data.success) {
+        setProjects(response.data?.data);
+      }
+    } catch (err) {
+      console.log(err);
+    }
+  }
+
+  useEffect(() => {
+    getProjectsData();
+  }, []);
   return (
     <div className={styles.page}>
       {isModelOpen && (

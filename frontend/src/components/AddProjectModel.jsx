@@ -17,6 +17,7 @@ function AddProjectModel({ setIsModelOpen }) {
     category: "",
     requiredSkills: [],
     deadline: "",
+    requiredSkillsCurrent: "",
   });
 
   function handleChange(e) {
@@ -24,10 +25,14 @@ function AddProjectModel({ setIsModelOpen }) {
     setProject({ ...project, [name]: value });
   }
 
-  function handleAddSkill(skill) {
+  function handleAddSkill() {
+    const skill = project.requiredSkillsCurrent;
+    if (!skill) return;
+
     setProject({
       ...project,
       requiredSkills: [...project.requiredSkills, skill],
+      requiredSkillsCurrent: "",
     });
   }
 
@@ -53,6 +58,16 @@ function AddProjectModel({ setIsModelOpen }) {
       alert("Some Error Occured!!!");
     }
   }
+
+  function handleKeyPress(e) {
+    if (e.key == "Enter") {
+      e.preventDefault();
+
+      if (e.target.name == "requiredSkillsCurrent") {
+        handleAddSkill();
+      }
+    }
+  }
   return (
     <div className={styles.overlay} onClick={handleModelClose}>
       <form
@@ -75,6 +90,7 @@ function AddProjectModel({ setIsModelOpen }) {
               name="title"
               value={project.title}
               onChange={handleChange}
+              onKeyDown={handleKeyPress}
             />
           </div>
           <div className={`${styles.modelRow} ${styles.rowSpan2}`}>
@@ -85,6 +101,7 @@ function AddProjectModel({ setIsModelOpen }) {
               onChange={handleChange}
               id="description"
               placeholder="Enter details about your project..."
+              onKeyDown={handleKeyPress}
             ></textarea>
           </div>
           <div className={styles.modelRow}>
@@ -96,6 +113,7 @@ function AddProjectModel({ setIsModelOpen }) {
               name="budget"
               value={project.budget}
               onChange={handleChange}
+              onKeyDown={handleKeyPress}
             />
           </div>
           <div className={styles.modelRow}>
@@ -105,6 +123,7 @@ function AddProjectModel({ setIsModelOpen }) {
               value={project.category}
               onChange={handleChange}
               id="category"
+              onKeyDown={handleKeyPress}
             >
               <option value="" hidden>
                 Select Category
@@ -116,7 +135,26 @@ function AddProjectModel({ setIsModelOpen }) {
           </div>
           <div className={`${styles.modelRow} ${styles.rowSpan2}`}>
             <label htmlFor="requiredSkills">Required Skills</label>
-            <input type="text" id="requiredSkills" />
+            <input
+              type="text"
+              id="requiredSkills"
+              onKeyDown={handleKeyPress}
+              name="requiredSkillsCurrent"
+              onChange={handleChange}
+              value={project.requiredSkillsCurrent}
+              placeholder="Press Enter to add skill..."
+            />
+            <div className={styles.requiredSkillsContainer}>
+              {project.requiredSkills.map((skill, index) => (
+                <div key={index}>
+                  <span> {skill} </span>
+                  <X
+                    className={styles.removeSkill}
+                    onClick={() => removeSkill(index)}
+                  />
+                </div>
+              ))}
+            </div>
           </div>
           <div className={`${styles.modelRow} ${styles.rowSpan2}`}>
             <label htmlFor="deadline">Deadline</label>
@@ -126,6 +164,7 @@ function AddProjectModel({ setIsModelOpen }) {
               name="deadline"
               value={project.deadline}
               onChange={handleChange}
+              onKeyDown={handleKeyPress}
             />
           </div>
         </div>
