@@ -73,10 +73,23 @@ async function getAlltProjects(req, res) {
   });
 }
 
+async function getProjectDetails(req, res) {
+  const { projectId } = req.params;
+  const projectDetails = await projectModel
+    .findById(projectId)
+    .populate("client");
+  return res.send({
+    success: true,
+    message: "Success",
+    data: projectDetails,
+  });
+}
+
 export {
   createProject,
   updateProject,
   deleteProject,
   getClientProjects,
   getAlltProjects,
+  getProjectDetails,
 };

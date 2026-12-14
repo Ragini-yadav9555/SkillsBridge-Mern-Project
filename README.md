@@ -49,3 +49,5 @@ auth --> Register, Login, Logout
 Frontend Dependencies:
 react-router-dom --> For implementing routing
 axios --> For handling apis
+
+// Why we not create gitignore for backend why we create gitignore in the main folder

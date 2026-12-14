@@ -7,6 +7,7 @@ import {
   deleteProject,
   getClientProjects,
   getAlltProjects,
+  getProjectDetails,
 } from "../controllers/projectControllers.js";
 const router = express.Router();
 
@@ -20,4 +21,5 @@ router.get(
   asyncHandler(getClientProjects),
 );
 router.get("/", asyncHandler(getAlltProjects));
+router.get("/:projectId", asyncHandler(getProjectDetails));
 export default router;
