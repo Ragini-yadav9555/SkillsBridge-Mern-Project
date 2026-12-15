@@ -137,6 +137,26 @@ function MyProjects() {
   useEffect(() => {
     getProjectsData();
   }, []);
+
+  function getProfileUrl(url) {
+    const IMAGE_URL = `${import.meta.env.VITE_API_URL}/uploads/${url}`;
+    return IMAGE_URL;
+  }
+
+  async function handleAcceptProposal(projectId, freelancerId) {
+    try {
+      const response = await api.post("/projects/accept", {
+        projectId,
+        freelancerId,
+      });
+      if (response.data?.success) {
+        alert("Project Accepted Successfully...");
+      }
+    } catch (err) {
+      console.log(err);
+      alert("Error Accepting Proposal!!!");
+    }
+  }
   return (
     <div className={styles.page}>
       {isModelOpen && (
@@ -305,7 +325,9 @@ function MyProjects() {
                             <div className={styles.applicantTop}>
                               <div className={styles.applicantProfile}>
                                 <img
-                                  src={applicant.freelancer.profilePic}
+                                  src={getProfileUrl(
+                                    applicant.freelancer.profilePic,
+                                  )}
                                   alt={applicant.freelancer.name}
                                 />
 
@@ -348,7 +370,15 @@ function MyProjects() {
                               </span>
 
                               {applicant.status === "pending" && (
-                                <button className={styles.acceptBtn}>
+                                <button
+                                  className={styles.acceptBtn}
+                                  onClick={() =>
+                                    handleAcceptProposal(
+                                      project._id,
+                                      applicant._id,
+                                    )
+                                  }
+                                >
                                   ✓ Accept Applicant
                                 </button>
                               )}

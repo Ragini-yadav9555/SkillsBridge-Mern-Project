@@ -1,6 +1,7 @@
 import express from "express";
 import authMiddleware from "../middlewares/authMiddleWare.js";
 import asyncHandler from "../utils/asycnHandler.js";
+import roleCheckMiddleware from "../middlewares/roleCheckMiddleware.js";
 import {
   createProject,
   updateProject,
@@ -8,6 +9,7 @@ import {
   getClientProjects,
   getAlltProjects,
   getProjectDetails,
+  applyProject,
 } from "../controllers/projectControllers.js";
 const router = express.Router();
 
@@ -22,4 +24,10 @@ router.get(
 );
 router.get("/", asyncHandler(getAlltProjects));
 router.get("/:projectId", asyncHandler(getProjectDetails));
+router.post(
+  "/apply",
+  asyncHandler(authMiddleware),
+  asyncHandler(roleCheckMiddleware("freelancer")),
+  asyncHandler(applyProject),
+);
 export default router;
