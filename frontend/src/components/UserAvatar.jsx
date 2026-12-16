@@ -33,7 +33,7 @@ function UserAvatar() {
 
       {isShowModel && (
         <div className={styles.model}>
-          <h3>Welcome User1</h3>
+          <h3>Welcome {user?.name || "User"}</h3>
           <ul>
             {user?.role == "client" ? (
               <li>

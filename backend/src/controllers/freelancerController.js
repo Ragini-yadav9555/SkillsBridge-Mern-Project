@@ -1,13 +1,11 @@
 import freelancerModel from "../models/Freelancer.js";
 import userModel from "../models/User.js";
-
+import proposalModel from "../models/Proposals.js";
 async function activeFreelancer(req, res) {
   const { bio, skills, hourlyRate, experience, projects, location, expertise } =
     req.body;
   const { userId } = req.user;
   const { profilePic, resume } = req.files;
-  // console.log(profilePic);
-  // console.log(resume);
 
   const newFreelancer = new freelancerModel({
     user: userId,
@@ -50,4 +48,25 @@ async function getAllFreelancers(req, res) {
   });
 }
 
-export { activeFreelancer, getFreelancerProfile, getAllFreelancers };
+async function getMyApplication(req, res) {
+  const freelancerId = req.user.freelancer._id;
+  const allApplications = await proposalModel
+    .find({ freelancer: freelancerId })
+    .populate({
+      path: "project",
+      populate: { path: "client" },
+    });
+
+  return res.send({
+    success: true,
+    message: "Success",
+    data: allApplications,
+  });
+}
+
+export {
+  activeFreelancer,
+  getFreelancerProfile,
+  getAllFreelancers,
+  getMyApplication,
+};

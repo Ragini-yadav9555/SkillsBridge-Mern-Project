@@ -5,11 +5,13 @@ import {
   activeFreelancer,
   getFreelancerProfile,
   getAllFreelancers,
+  getMyApplication,
 } from "../controllers/freelancerController.js";
 
 import roleCheckMiddleware from "../middlewares/roleCheckMiddleware.js";
 import upload from "../config/upload.js";
 const router = express.Router();
+
 router.post(
   "/active",
   asycnHandler(authMiddleware),
@@ -20,7 +22,14 @@ router.post(
   ]),
   asycnHandler(activeFreelancer),
 );
-router.get("/:id", asycnHandler(getFreelancerProfile));
+
 router.get("/", asycnHandler(getAllFreelancers));
+router.get(
+  "/my-applications",
+  asycnHandler(authMiddleware),
+  asycnHandler(roleCheckMiddleware("freelancer")),
+  asycnHandler(getMyApplication),
+);
+router.get("/:id", asycnHandler(getFreelancerProfile));
 
 export default router;
