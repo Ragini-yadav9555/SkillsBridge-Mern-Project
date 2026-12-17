@@ -1,5 +1,6 @@
 import projectModel from "../models/Projects.js";
 import proposalModel from "../models/Proposals.js";
+import contractModel from "../models/Contract.js";
 
 async function createProject(req, res) {
   const { title, description, budget, requiredSkills, deadline, category } =
@@ -65,7 +66,7 @@ async function getClientProjects(req, res) {
   });
 }
 async function getAlltProjects(req, res) {
-  const allProjects = await projectModel.find();
+  const allProjects = await projectModel.find({ status: "pending" });
   return res.send({
     success: true,
     message: "Success",
@@ -107,6 +108,54 @@ async function applyProject(req, res) {
   });
 }
 
+async function acceptProposal(req, res) {
+  const { proposalId, freelancerId } = req.body;
+  const { userId } = req.user;
+
+  const proposalData = await proposalModel.findById(proposalId);
+  const projectId = proposalData.project;
+  await projectModel.findByIdAndUpdate(projectId, {
+    status: "in-progress",
+  });
+
+  const newContract = new contractModel({
+    freelancer: freelancerId,
+    client: userId,
+    proposal: proposalId,
+    status: "active",
+    aggredAmount: proposalData.bidAmount,
+  });
+
+  const newContractData = await newContract.save();
+  proposalData.status = "accept";
+  await proposalData.save();
+
+  return res.send({
+    success: true,
+    message: "Contacrt creatrd Succesfullly...",
+    data: newContractData,
+  });
+}
+
+async function markProjectComplete(req, res) {
+  const { projectId } = req.body;
+  const projectData = await projectModel.findById(projectId);
+  const proposalData = await proposalModel.findOne({
+    project: projectId,
+    status: "accept",
+  });
+  const proposalId = proposalData._id;
+  const contractData = await contractModel.findOne({ propsal: proposalId });
+  contractData.status = "completed";
+  projectData.status = "completed";
+  await projectData.save();
+  await contractData.save();
+  return res.send({
+    success: true,
+    message: "Project Marked as Completed Successfully...",
+  });
+}
+
 export {
   createProject,
   updateProject,
@@ -115,4 +164,6 @@ export {
   getAlltProjects,
   getProjectDetails,
   applyProject,
+  acceptProposal,
+  markProjectComplete,
 };

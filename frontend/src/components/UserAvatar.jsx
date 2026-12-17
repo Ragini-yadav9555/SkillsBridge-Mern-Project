@@ -37,11 +37,11 @@ function UserAvatar() {
           <ul>
             {user?.role == "client" ? (
               <li>
-                <Link>My Projects</Link>
+                <Link to="/my-projects">My Projects</Link>
               </li>
             ) : (
               <li>
-                <Link>My Application</Link>
+                <Link to="/my-applications">My Application</Link>
               </li>
             )}
             <button
