@@ -162,6 +162,7 @@ function MyProjects() {
     try {
       const response = await api.post("/projects/mark-complete", { projectId });
       console.log(response);
+      alert("Marked");
     } catch (err) {
       console.log(err);
       alert("Some Error Occured!!!");

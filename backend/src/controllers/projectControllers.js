@@ -66,11 +66,26 @@ async function getClientProjects(req, res) {
   });
 }
 async function getAlltProjects(req, res) {
-  const allProjects = await projectModel.find({ status: "pending" });
+  const page = Number(req.query.page) || 1;
+  const limit = Number(req.query.limit) || 10;
+  const skip = (page - 1) * limit;
+
+  const allProjects = await projectModel
+    .find({ status: "pending" })
+    .sort({ createdAt: -1 })
+    .skip(skip)
+    .limit(limit);
+
+  const totalProjects = await projectModel.countDocuments({
+    status: "pending",
+  });
+  const hasMoreData = totalProjects > page * limit;
+
   return res.send({
     success: true,
     message: "Success",
     data: allProjects,
+    pagination: { hasMoreData },
   });
 }
 
@@ -88,7 +103,6 @@ async function getProjectDetails(req, res) {
 
 async function applyProject(req, res) {
   const { projectId, bidAmount, completeDays, proposalText } = req.body;
-  // const { userId } = req.user;
 
   const freelancerId = req.user.freelancer._id;
 
@@ -145,7 +159,8 @@ async function markProjectComplete(req, res) {
     status: "accept",
   });
   const proposalId = proposalData._id;
-  const contractData = await contractModel.findOne({ propsal: proposalId });
+  // const proposalId = projectData._id;
+  const contractData = await contractModel.findOne({ proposal: proposalId });
   contractData.status = "completed";
   projectData.status = "completed";
   await projectData.save();

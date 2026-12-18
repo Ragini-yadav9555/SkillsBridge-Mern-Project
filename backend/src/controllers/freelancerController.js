@@ -14,8 +14,8 @@ async function activeFreelancer(req, res) {
     hourlyRate,
     experience,
     projects: JSON.parse(projects),
-    profilePic: profilePic[0].filename,
-    resume: resume[0].filename,
+    profilePic: profilePic[0]?.filename,
+    resume: resume[0]?.filename,
     location,
     expertise,
   });

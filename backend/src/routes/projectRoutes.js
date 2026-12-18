@@ -27,6 +27,7 @@ router.get(
 );
 router.get("/", asyncHandler(getAlltProjects));
 router.get("/:projectId", asyncHandler(getProjectDetails));
+
 router.post(
   "/apply",
   asyncHandler(authMiddleware),
