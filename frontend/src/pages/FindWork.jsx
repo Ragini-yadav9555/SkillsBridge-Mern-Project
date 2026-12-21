@@ -3,7 +3,7 @@ import styles from "./FindWork.module.css";
 
 import { Search, Bookmark, ArrowUpRight, Clock3, Wallet } from "lucide-react";
 import api from "../api/Api";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 const projects = [
   {
@@ -77,7 +77,7 @@ const projects = [
 ];
 
 const categories = [
-  "All Projects",
+  "All",
   "Web Development",
   "UI/UX Design",
   "Mobile Development",
@@ -87,12 +87,19 @@ const categories = [
 const FindWork = () => {
   const [projectData, setProjectData] = useState([]);
   const [loading, setLoading] = useState(false);
-  const [pagination, setPagination] = useState({ page: 1, hasMoreData: false });
+  const [pagination, setPagination] = useState({ page: 1, hasMoreData: true });
+  const [query, setQuery] = useSearchParams();
+  const searchQuery = query.get("search") || "";
+  const categoryQuery = query.get("category") || "All";
+  const [searchInput, setSearchInput] = useState("");
+
   const navigate = useNavigate();
 
   async function getProjects() {
     setLoading(true);
-    const response = await api.get(`/projects?page=${pagination.page}`);
+    const response = await api.get(
+      `/projects?page=${pagination.page}&${query.toString()}`,
+    );
     const data = response.data.data;
     const paginationData = response.data?.pagination;
     console.log(data);
@@ -105,9 +112,26 @@ const FindWork = () => {
     setPagination({ ...pagination, page: pagination.page + 1 });
   }
 
+  async function getProjectAfterQuery() {
+    setLoading(true);
+    const response = await api.get(
+      `/projects?page=${pagination.page}&${query.toString()}`,
+    );
+    const data = response.data.data;
+    const paginationData = response.data?.pagination;
+    console.log(data);
+    setProjectData(data);
+    setPagination({ ...pagination, hasMoreData: paginationData.hasMoreData });
+    setLoading(false);
+  }
+
   useEffect(() => {
     getProjects();
   }, [pagination.page]);
+
+  useEffect(() => {
+    getProjectAfterQuery();
+  }, [query]);
 
   function formatPostedDate(createdDate) {
     return createdDate;
@@ -115,6 +139,18 @@ const FindWork = () => {
 
   function handleViewDetails(projectId) {
     navigate(`/project/${projectId}`);
+  }
+
+  function handleSearchQueryChange() {
+    query.set("search", searchInput);
+    setPagination({ page: 1, hasMoreData: true });
+    setQuery(query);
+  }
+
+  function handleSearchedCategoryChange(newCategory) {
+    query.set("category", newCategory);
+    setPagination({ page: 1, hasMoreData: true });
+    setQuery(query);
   }
   return (
     <div className={styles.page}>
@@ -135,9 +171,13 @@ const FindWork = () => {
             <input
               type="text"
               placeholder="Search projects, skills or keywords..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
             />
 
-            <button type="button">Search</button>
+            <button type="button" onClick={handleSearchQueryChange}>
+              Search
+            </button>
           </div>
         </section>
 
@@ -147,7 +187,8 @@ const FindWork = () => {
             <button
               key={category}
               type="button"
-              className={index === 0 ? styles.activeCategory : ""}
+              className={categoryQuery == category ? styles.activeCategory : ""}
+              onClick={() => handleSearchedCategoryChange(category)}
             >
               {category}
             </button>
@@ -160,8 +201,6 @@ const FindWork = () => {
             <h2>Available Projects</h2>
             <span>Showing {projectData.length} projects</span>
           </div>
-
-          <button className={styles.addProject}>Add Project</button>
         </section>
 
         {/* Project List */}
@@ -182,7 +221,7 @@ const FindWork = () => {
                 <p className={styles.description}>{project.description}</p>
 
                 <div className={styles.skills}>
-                  {project.requiredSkills.map((skill) => (
+                  {project?.requiredSkills?.map((skill) => (
                     <span key={skill}>{skill}</span>
                   ))}
                 </div>

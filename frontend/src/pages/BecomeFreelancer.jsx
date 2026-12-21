@@ -2,6 +2,7 @@ import { useState } from "react";
 import styles from "./BecomeFreelancer.module.css";
 import { X } from "lucide-react";
 import api from "../api/Api.jsx";
+import { useNavigate } from "react-router-dom";
 const BecomeFreelancer = () => {
   const [data, setData] = useState({
     profilePic: null,
@@ -15,6 +16,7 @@ const BecomeFreelancer = () => {
     resume: null,
   });
 
+  const navigate = useNavigate();
   function handleChange(event) {
     const { value, name } = event.target;
     if (name == "profilePic" || name == "resume") {
@@ -84,6 +86,7 @@ const BecomeFreelancer = () => {
       });
     }
     console.log(response);
+    navigate("/find-work");
   }
 
   return (

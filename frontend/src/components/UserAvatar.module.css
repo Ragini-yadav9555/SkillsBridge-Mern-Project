@@ -23,7 +23,7 @@
     background: white;
     border: 1px solid #e8e7ed;
     border-radius: 20px;
-    padding: 0px 20px;
+    padding:  20px 10px;
     position: absolute;
     top: 70px;
     right: 100px;
@@ -43,4 +43,30 @@
 
 .model>ul>li {
     list-style-type: none;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px 0px;
+}
+
+.model a {
+    text-decoration: none;
+    color: #000;
+}
+
+.model a:hover {
+    color: #6028d7;
+}
+
+.model button {
+    background-color: #6028d7;
+    height: 25px;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+.model button:hover {
+    background-color: #4e1eb9;
 }
