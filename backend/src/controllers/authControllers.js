@@ -31,7 +31,7 @@ async function register(req, res) {
   return res.send({
     success: true,
     message: "User Registered Successfully...",
-    data: newUser,
+    data: newUserData,
   });
 }
 async function login(req, res) {
